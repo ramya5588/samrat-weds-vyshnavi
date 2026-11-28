@@ -15,20 +15,44 @@ export default function ScratchDateReveal() {
 
   const rainFlowers = () => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const flowers = ['🌸', '🌼', '🌺', '🌷'].map((text) => confetti.shapeFromText({ text, scalar: 2 }));
+    // Flowers are drawn as vector shapes, not emoji: many phone browsers
+    // (WhatsApp / Instagram in-app, Samsung Internet, older iPhones) can't draw
+    // emoji into confetti and show blank white boxes instead.
+    const bloom = (petals, inner, outer) => {
+      let d = '';
+      for (let i = 0; i < petals; i += 1) {
+        const a = (i / petals) * Math.PI * 2;
+        const w = Math.PI / petals;
+        const p = (r, t) => `${(10 + r * Math.cos(t)).toFixed(2)} ${(10 + r * Math.sin(t)).toFixed(2)}`;
+        d += `M10 10 Q${p(outer, a - w)} ${p(outer + 1, a)} Q${p(outer, a + w)} 10 10 Z `;
+      }
+      return `${d}M${10 + inner} 10 A${inner} ${inner} 0 1 0 ${10 - inner} 10 A${inner} ${inner} 0 1 0 ${10 + inner} 10 Z`;
+    };
+    const centre = [1, 0, 0, 1, -10, -10];
+    const fivePetal = confetti.shapeFromPath({ path: bloom(5, 2.2, 8.5), matrix: centre });
+    const marigold = confetti.shapeFromPath({ path: bloom(12, 3, 8.8), matrix: centre });
+    const rosePetal = confetti.shapeFromPath({ path: 'M5 0 C9.5 3.5 10 8.5 5 12 C0 8.5 .5 3.5 5 0 Z', matrix: [1, 0, 0, 1, -5, -6] });
+    const showers = [
+      { shapes: [marigold], colors: ['#f59e0b', '#f97316', '#fbbf24'] },        // marigold
+      { shapes: [fivePetal], colors: ['#ec4899', '#f472b6', '#db2777'] },        // pink blossoms
+      { shapes: [rosePetal], colors: ['#be123c', '#e11d48', '#f43f5e'] },        // rose petals
+      { shapes: [fivePetal], colors: ['#fde68a', '#fcd34d'] },                   // golden blossoms
+    ];
     for (let wave = 0; wave < 7; wave += 1) {
-      timers.current.push(setTimeout(() => confetti({
-        particleCount: 18,
-        angle: 270,
-        spread: 120,
-        startVelocity: 8,
-        gravity: .35,
-        drift: (Math.random() - .5) * .5,
-        ticks: 300,
-        scalar: 1.15,
-        origin: { x: Math.random(), y: -.08 },
-        shapes: flowers,
-      }), wave * 360));
+      showers.forEach((shower) => {
+        timers.current.push(setTimeout(() => confetti({
+          particleCount: 5,
+          angle: 270,
+          spread: 120,
+          startVelocity: 8,
+          gravity: .35,
+          drift: (Math.random() - .5) * .5,
+          ticks: 300,
+          scalar: 1.5,
+          origin: { x: Math.random(), y: -.08 },
+          ...shower,
+        }), wave * 360));
+      });
     }
   };
 
